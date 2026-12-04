@@ -1,0 +1,7 @@
+bin/
+obj/
+node_modules/
+src/Car.Api/wwwroot/
+client/.angular/
+*.user
+.vs/
