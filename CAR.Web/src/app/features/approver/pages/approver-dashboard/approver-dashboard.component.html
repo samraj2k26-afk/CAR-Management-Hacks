@@ -1,0 +1,115 @@
+<main class="dashboard-shell">
+  <aside class="sidebar" aria-label="Primary navigation">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="M14.8 2.5c2.7 2.2 4 5 4 8.1l2.7 2.7-1.7 1.7-2.4-2.4-2.6 2.6 2.4 2.4-1.7 1.7-2.7-2.7c-3.1 0-5.9-1.3-8.1-4l4.9-1.3 3.3-6.2 1.9-2.6Zm-8.1 12.7 1.9 1.9-3.7 4.4-2.5.5.5-2.5 3.8-4.3Z" fill="currentColor" />
+        </svg>
+      </span>
+      <span class="brand-copy">
+        <span class="brand-name">Acme Rockets</span>
+        <span class="brand-product">CAR Portal</span>
+      </span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a class="nav-item" routerLink="/approver/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">
+        <span class="nav-icon" aria-hidden="true">⌂</span><span>Dashboard</span>
+      </a>
+      <a class="nav-item" routerLink="/approver/dashboard" fragment="verification-queue">
+        <span class="nav-icon" aria-hidden="true">▤</span><span>CARs</span>
+      </a>
+      <span class="nav-item nav-item-disabled" aria-disabled="true">
+        <span class="nav-icon" aria-hidden="true">▥</span><span>Reports</span>
+      </span>
+      <span class="nav-item nav-item-disabled" aria-disabled="true">
+        <span class="nav-icon" aria-hidden="true">⚙</span><span>Settings</span>
+      </span>
+    </nav>
+  </aside>
+
+  <section class="main-content" aria-labelledby="dashboard-title">
+    <header class="topbar">
+      @if (dashboard()?.isPreview) {
+        <p class="preview-notice" role="status">Preview data shown because the dashboard API endpoint is not available.</p>
+      }
+      <div class="user-menu-wrap">
+        <button class="user-menu" type="button" (click)="toggleUserMenu()" [attr.aria-expanded]="isUserMenuOpen()" aria-haspopup="true" aria-label="Open user profile menu">
+          <svg class="user-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2" /><path d="M5.5 20c.5-3.5 2.8-5.4 6.5-5.4s6 1.9 6.5 5.4" /></svg>
+          <span class="chevron" aria-hidden="true">⌄</span>
+        </button>
+        @if (isUserMenuOpen()) {
+          <div class="user-dropdown" role="menu">
+            <strong>CAR Portal profile</strong>
+            <span>Profile actions will be available when authentication is connected.</span>
+          </div>
+        }
+      </div>
+    </header>
+
+    <section class="page-header">
+      <h1 id="dashboard-title">Approver dashboard</h1>
+      <p>Review and verify CARs for closure.</p>
+    </section>
+
+    @if (isLoading()) {
+      <p class="panel-message" role="status">Loading approver dashboard…</p>
+    } @else if (errorMessage()) {
+      <div class="panel-message panel-error" role="alert">
+        <span>{{ errorMessage() }}</span>
+        <button type="button" class="retry-button" (click)="loadDashboard()">Retry</button>
+      </div>
+    } @else if (dashboard(); as data) {
+      <section class="summary-grid" aria-label="Dashboard summary">
+        <article class="summary-card summary-blue">
+          <h2>Awaiting verification</h2>
+          <p>{{ data.summary.awaitingVerification }}</p>
+        </article>
+        <article class="summary-card summary-red">
+          <h2>Overdue reviews</h2>
+          <p>{{ data.summary.overdueReviews }}</p>
+        </article>
+        <article class="summary-card summary-green">
+          <h2>Closed</h2>
+          <p>{{ data.summary.closed }}</p>
+        </article>
+      </section>
+
+      <section class="queue-section" id="verification-queue" aria-labelledby="queue-title">
+        <h2 id="queue-title">Verification queue</h2>
+        @if (data.verificationQueue.length) {
+          <div class="table-card">
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">CAR ID</th>
+                    <th scope="col">Issue title</th>
+                    <th scope="col">Priority</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Due date</th>
+                    <th scope="col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (car of data.verificationQueue; track trackCar($index, car)) {
+                    <tr>
+                      <td data-label="CAR ID"><span class="car-id">{{ car.id }}</span></td>
+                      <td data-label="Issue title">{{ car.issueTitle }}</td>
+                      <td data-label="Priority"><span [class]="priorityClass(car.priority)">{{ car.priority }}</span></td>
+                      <td data-label="Status"><span class="status-badge">{{ car.status }}</span></td>
+                      <td data-label="Due date">{{ formatDate(car.dueDate) }}</td>
+                      <td data-label="Actions"><a class="row-action" [routerLink]="['/approver/cars', car.id, 'review']">Review CAR</a></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        } @else {
+          <div class="empty-state" role="status">There are no CARs awaiting verification.</div>
+        }
+      </section>
+    }
+  </section>
+</main>
