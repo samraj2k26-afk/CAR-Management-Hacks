@@ -18,6 +18,7 @@ public static class DependencyInjection
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
+        services.AddSingleton(configuration.GetSection("Bootstrap").Get<BootstrapOptions>() ?? new BootstrapOptions());
         var connectionString = configuration.GetConnectionString("CarDb") ?? "Data Source=car-management.db";
         var jwtOptions = configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
         var signingKeyProvider = new SigningKeyProvider(configuration);
