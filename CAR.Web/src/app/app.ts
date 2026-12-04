@@ -1,12 +1,9 @@
-import { Component, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
   templateUrl: './app.html',
 })
-export class App {
-  public readonly announcement = signal('UI implementation is owned by another teammate. This workspace currently exposes API services only.');
-}
+export class App {}

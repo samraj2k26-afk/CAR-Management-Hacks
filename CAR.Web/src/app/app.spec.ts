@@ -15,20 +15,12 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render the sign-in heading', async () => {
+  it('should render the router outlet host', async () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     await fixture.whenStable();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('CAR API backend in progress');
-  });
-
-  it('should show the backend-only announcement', () => {
-    const fixture = TestBed.createComponent(App);
-    fixture.detectChanges();
-
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.status-message')?.textContent).toContain('API services only');
+    expect(compiled.querySelector('router-outlet')).toBeTruthy();
   });
 });

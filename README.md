@@ -67,6 +67,7 @@ When launched with the Visual Studio or `dotnet run --launch-profile https` prof
    ```
 
 4. **List CARs**
+- `CAR.Web` - Angular 22 frontend for the CAR Portal sign-in plus initiator and owner dashboard previews
 
    ```powershell
    curl.exe -k "https://localhost:7113/api/cars?status=Draft" -H "Authorization: Bearer <token>"
@@ -94,9 +95,13 @@ When launched with the Visual Studio or `dotnet run --launch-profile https` prof
 
 8. **Dashboard**
 
-   ```powershell
-   curl.exe -k https://localhost:7113/api/cars/dashboard -H "Authorization: Bearer <token>"
-   ```
+### Available frontend routes
+
+- `/sign-in` - sign-in screen
+- `/initiator-dashboard` - UI-only initiator dashboard preview with clearly marked placeholder data
+- `/owner-dashboard` - UI-only owner dashboard preview with clearly marked placeholder data
+
+## Frontend scripts
 
 9. **Health**
 
@@ -106,8 +111,6 @@ When launched with the Visual Studio or `dotnet run --launch-profile https` prof
 
 ## Negative tests to verify current services
 
-- Call any `/api/cars` endpoint without a token and confirm `401`.
-- Login with a bad password and confirm `403`.
-- Try creating a draft with an invalid `severity` or past `dueDate` and confirm `400`.
-- Try updating with an old `rowVersion` and confirm `409`.
-- Try opening the same CAR twice and confirm the second call is rejected.
+- The current frontend provides the CAR Portal sign-in screen plus initiator and owner dashboard previews.
+- Authentication, role enforcement, and dashboard data are not connected to the backend yet.
+- The preview dashboards currently use clearly labeled placeholder data until the real API contract and route details are confirmed.
