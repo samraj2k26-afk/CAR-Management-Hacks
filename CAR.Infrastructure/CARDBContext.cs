@@ -59,13 +59,17 @@ public sealed class CarDbContext(
         modelBuilder.Entity<AppUser>(entity =>
         {
             entity.Property(user => user.DisplayName).HasMaxLength(150).IsRequired();
-            entity.Property(user => user.Email).HasMaxLength(256);
+            entity.Property(user => user.Email).HasMaxLength(256).IsRequired();
+            entity.Property(user => user.UserName).HasMaxLength(256).IsRequired();
+            entity.Property(user => user.NormalizedUserName).HasMaxLength(256).IsRequired();
+            entity.Property(user => user.NormalizedEmail).HasMaxLength(256).IsRequired();
             entity.Property(user => user.CreatedUtc).HasColumnType("datetime2");
         });
 
         modelBuilder.Entity<AppRole>(entity =>
         {
-            entity.Property(role => role.Name).HasMaxLength(80);
+            entity.Property(role => role.Name).HasMaxLength(80).IsRequired();
+            entity.Property(role => role.NormalizedName).HasMaxLength(80).IsRequired();
             entity.HasIndex(role => role.Name).IsUnique();
             entity.HasData(
                 new AppRole

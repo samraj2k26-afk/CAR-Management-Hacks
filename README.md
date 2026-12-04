@@ -4,11 +4,14 @@ ASP.NET Core 10 API for the CAR application. EF Core Code First is the source
 of truth for the SQL Server schema. The API does not apply migrations at
 startup.
 
+The Angular frontend is in [`CAR.Web`](./CAR.Web/README.md) within this repository.
+
 ## Local database
 
-Development defaults to SQL Server LocalDB (`CARManagement`). Override
-`ConnectionStrings__CarDatabase` for a different local SQL Server instance.
-Keep credentials in user secrets or environment variables, not source control.
+Development defaults to the `localhost` SQL Server instance (`CARManagement`)
+using Windows authentication. Override `ConnectionStrings__CarDatabase` for a
+different local SQL Server instance. Keep credentials in user secrets or
+environment variables, not source control.
 
 From `CoreRepo`, create and apply the initial migration:
 
