@@ -17,7 +17,7 @@ export const routes: Routes = [
   {
     path: 'sign-up',
     component: Signup
-  }
+  },
   {
     path: 'initiator-dashboard',
     component: InitiatorDashboardComponent,
