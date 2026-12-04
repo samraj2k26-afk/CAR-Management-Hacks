@@ -22,6 +22,7 @@ Then open `http://localhost:4200`.
 
 - `/sign-in` - current login page
 - `/initiator-dashboard` - initiator dashboard preview using placeholder data
+- `/owner-dashboard` - owner dashboard preview using placeholder data
 
 ## Available scripts
 
@@ -33,5 +34,6 @@ Then open `http://localhost:4200`.
 
 - Includes the CAR Portal sign-in UI.
 - Includes a UI-only initiator dashboard that matches the supplied reference layout.
+- Includes a UI-only owner dashboard that matches the supplied reference layout.
 - Form validation is implemented for email and password.
-- Authentication, role handling, backend CAR data, and the Create CAR route still need final integration.
+- Authentication, role handling, backend CAR data, and final route integration still need confirmation.
