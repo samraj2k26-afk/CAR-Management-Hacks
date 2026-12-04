@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="ReadMefile.txt" />
+  </Folder>
   <Project Path="CAR.Api/CAR.Api.csproj" />
   <Project Path="CAR.Application/CAR.Application.csproj" />
   <Project Path="CAR.Domain/CAR.Domain.csproj" />
