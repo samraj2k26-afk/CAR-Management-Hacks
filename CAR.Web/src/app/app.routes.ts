@@ -1,3 +1,23 @@
 import { Routes } from '@angular/router';
+import { InitiatorDashboardComponent } from './features/initiator-dashboard/initiator-dashboard.component';
+import { LoginComponent } from './features/login/login.component';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  {
+    path: '',
+    pathMatch: 'full',
+    redirectTo: 'sign-in',
+  },
+  {
+    path: 'sign-in',
+    component: LoginComponent,
+  },
+  {
+    path: 'initiator-dashboard',
+    component: InitiatorDashboardComponent,
+  },
+  {
+    path: '**',
+    redirectTo: 'sign-in',
+  },
+];

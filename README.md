@@ -8,7 +8,7 @@ CAR Management Hacks is a corrective action request (CAR) management solution wi
 - `CAR.Application` - application services and use cases
 - `CAR.Domain` - domain model
 - `CAR.Infrastructure` - infrastructure and persistence
-- `CAR.Web` - Angular 22 frontend for the CAR Portal sign-in experience
+- `CAR.Web` - Angular 22 frontend for the CAR Portal sign-in and initiator dashboard preview
 
 ## Run the frontend application
 
@@ -33,6 +33,11 @@ CAR Management Hacks is a corrective action request (CAR) management solution wi
 
 5. Open `http://localhost:4200` in your browser.
 
+### Available frontend routes
+
+- `/sign-in` - sign-in screen
+- `/initiator-dashboard` - UI-only initiator dashboard preview with clearly marked placeholder data
+
 ## Frontend scripts
 
 Run these commands from `CAR.Web`:
@@ -43,5 +48,6 @@ Run these commands from `CAR.Web`:
 
 ## Notes
 
-- The current frontend provides the CAR Portal sign-in screen.
-- Authentication is not connected to the backend yet, so sign-in currently shows a status message instead of calling an API.
+- The current frontend provides the CAR Portal sign-in screen and an initiator dashboard preview.
+- Authentication, role enforcement, and dashboard data are not connected to the backend yet.
+- The dashboard currently uses clearly labeled placeholder data until the real API contract and Create CAR route are confirmed.
