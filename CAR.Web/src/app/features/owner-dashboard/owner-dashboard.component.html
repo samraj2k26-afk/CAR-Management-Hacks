@@ -1,0 +1,132 @@
+<main class="dashboard-shell">
+  <aside class="sidebar" aria-label="Primary navigation">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path
+            d="M14.8 2.5c2.7 2.2 4 5 4 8.1l2.7 2.7-1.7 1.7-2.4-2.4-2.6 2.6 2.4 2.4-1.7 1.7-2.7-2.7c-3.1 0-5.9-1.3-8.1-4l4.9-1.3 3.3-6.2 1.9-2.6Zm-8.1 12.7 1.9 1.9-3.7 4.4-2.5.5.5-2.5 3.8-4.3Z"
+            fill="currentColor"
+          />
+        </svg>
+      </div>
+
+      <div class="brand-copy">
+        <span class="brand-name">Acme Rockets</span>
+        <span class="brand-product">CAR Portal</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a class="nav-item active" routerLink="/owner-dashboard" aria-current="page">
+        <span class="nav-icon" aria-hidden="true">⌂</span>
+        <span>Dashboard</span>
+      </a>
+      <a class="nav-item" href="" (click)="$event.preventDefault()">
+        <span class="nav-icon" aria-hidden="true">📄</span>
+        <span>CARs</span>
+      </a>
+      <a class="nav-item" href="" (click)="$event.preventDefault()">
+        <span class="nav-icon" aria-hidden="true">▥</span>
+        <span>Reports</span>
+      </a>
+      <a class="nav-item" href="" (click)="$event.preventDefault()">
+        <span class="nav-icon" aria-hidden="true">⚙</span>
+        <span>Settings</span>
+      </a>
+    </nav>
+  </aside>
+
+  <section class="main-content" aria-labelledby="dashboard-title">
+    <header class="topbar">
+      <div class="placeholder-banner" role="status">
+        Preview mode: placeholder owner dashboard data is shown with a 3-day due-soon window until backend rules are connected.
+      </div>
+
+      <button class="user-menu" type="button" (click)="onUserMenu()" aria-label="Open user menu">
+        <span class="user-icon" aria-hidden="true">◠</span>
+        <span class="user-chevron" aria-hidden="true">⌄</span>
+      </button>
+    </header>
+
+    <section class="page-header">
+      <div>
+        <h1 id="dashboard-title">Owner dashboard</h1>
+        <p>Manage and drive CARs assigned to you.</p>
+      </div>
+    </section>
+
+    @if (isLoading()) {
+      <p class="panel-message" role="status">Loading your owner dashboard preview…</p>
+    } @else if (errorMessage()) {
+      <p class="panel-message panel-error" role="alert">{{ errorMessage() }}</p>
+    } @else {
+      <section class="summary-grid" aria-label="Owner dashboard summary">
+        @for (card of summaryCards(); track card.label) {
+          <article class="summary-card">
+            <h2>{{ card.label }}</h2>
+            <p>{{ card.value }}</p>
+          </article>
+        }
+      </section>
+
+      <section class="cars-section" aria-labelledby="assigned-cars-title">
+        <div class="section-heading">
+          <h2 id="assigned-cars-title">My assigned CARs</h2>
+        </div>
+
+        @if (hasCars()) {
+          <div class="table-card">
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">CAR ID</th>
+                    <th scope="col">Issue title</th>
+                    <th scope="col">Priority</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Due date</th>
+                    <th scope="col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (car of cars(); track car.id) {
+                    <tr>
+                      <td data-label="CAR ID">
+                        <span class="car-id">{{ car.id }}</span>
+                      </td>
+                      <td data-label="Issue title">{{ car.issueTitle }}</td>
+                      <td data-label="Priority">
+                        <span [class]="priorityClass(car.priority)">{{ car.priority }}</span>
+                      </td>
+                      <td data-label="Status">
+                        <span [class]="statusClass(car.status)">{{ car.status }}</span>
+                      </td>
+                      <td data-label="Due date">{{ formatDate(car.dueDateIso) }}</td>
+                      <td data-label="Actions">
+                        <button class="row-action" type="button" (click)="onUpdateCar(car)">
+                          Update CAR
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        } @else {
+          <div class="empty-state">
+            <p>You do not have any assigned CARs yet.</p>
+          </div>
+        }
+      </section>
+    }
+
+    @if (statusMessage()) {
+      <p class="panel-message info-message" role="status">{{ statusMessage() }}</p>
+    }
+
+    <p class="footer-note">
+      This owner dashboard currently shows placeholder records for UI review only. It will switch to authenticated owner data and the real update route after the API contract is confirmed.
+    </p>
+  </section>
+</main>

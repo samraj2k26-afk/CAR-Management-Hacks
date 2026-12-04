@@ -199,6 +199,11 @@
   margin-top: 0.2rem;
 }
 
+.preview-links {
+  display: grid;
+  gap: 0.75rem;
+}
+
 .preview-link {
   border: 1px solid #0f8c88;
   color: #0f8c88;
