@@ -1,23 +1,53 @@
+using CAR.Api.Extensions;
+using CAR.Api.Middleware;
+using CAR.Application.Common.Abstractions;
+using CAR.Infrastructure;
+using CAR.Infrastructure.Persistence;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddApiServices();
+builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("WebClient", policy =>
+    {
+        policy.WithOrigins("http://localhost:4200", "https://localhost:4200")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+using (var scope = app.Services.CreateScope())
 {
-    app.MapOpenApi();
+    var initializer = new DatabaseInitializer(
+        scope.ServiceProvider.GetRequiredService<CarDbContext>(),
+        scope.ServiceProvider.GetRequiredService<IPasswordHasher>());
+    await initializer.InitializeAsync();
 }
 
-app.UseHttpsRedirection();
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "CAR Management API v1");
+        options.RoutePrefix = "swagger";
+        options.DisplayRequestDuration();
+    });
+}
 
+app.UseMiddleware<ApiExceptionMiddleware>();
+app.UseHttpsRedirection();
+app.UseCors("WebClient");
+app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapHealthChecks("/health");
 app.MapControllers();
+app.MapGet("/", () => Results.Redirect("/swagger"));
 
 app.Run();

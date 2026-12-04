@@ -21,24 +21,14 @@ describe('App', () => {
     await fixture.whenStable();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Sign in to CAR Portal');
+    expect(compiled.querySelector('h1')?.textContent).toContain('CAR API backend in progress');
   });
 
-  it('should show validation messages after submitting an empty form', () => {
+  it('should show the backend-only announcement', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    const form = compiled.querySelector('form') as HTMLFormElement;
-    form.dispatchEvent(new Event('submit'));
-    fixture.detectChanges();
-
-    const errors = Array.from(
-      compiled.querySelectorAll('.field-error'),
-      (element) => element.textContent?.trim(),
-    );
-
-    expect(errors).toContain('Email is required.');
-    expect(errors).toContain('Password is required.');
+    expect(compiled.querySelector('.status-message')?.textContent).toContain('API services only');
   });
 });
