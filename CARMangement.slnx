@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="CAR.Api/CAR.Api.csproj" />
+  <Project Path="CAR.Application/CAR.Application.csproj" />
+  <Project Path="CAR.Domain/CAR.Domain.csproj" />
+  <Project Path="CAR.Infrastructure/CAR.Infrastructure.csproj" />
+</Solution>
