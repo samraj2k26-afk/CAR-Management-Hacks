@@ -38,6 +38,13 @@ public sealed class CarsController : ControllerBase
         return Ok(await _carService.GetAssignableUsersAsync(cancellationToken));
     }
 
+    [HttpGet("metadata")]
+    [ProducesResponseType<CarMetadataDto>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<CarMetadataDto>> GetMetadata(CancellationToken cancellationToken)
+    {
+        return Ok(await _carService.GetMetadataAsync(cancellationToken));
+    }
+
     [HttpGet("{id:guid}")]
     [ProducesResponseType<CarDetailDto>(StatusCodes.Status200OK)]
     public async Task<ActionResult<CarDetailDto>> GetById(Guid id, CancellationToken cancellationToken)

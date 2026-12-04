@@ -25,7 +25,9 @@ using (var scope = app.Services.CreateScope())
 {
     var initializer = new DatabaseInitializer(
         scope.ServiceProvider.GetRequiredService<CarDbContext>(),
-        scope.ServiceProvider.GetRequiredService<IPasswordHasher>());
+        scope.ServiceProvider.GetRequiredService<IPasswordHasher>(),
+        scope.ServiceProvider.GetRequiredService<BootstrapOptions>(),
+        scope.ServiceProvider.GetRequiredService<IDateTimeProvider>());
     await initializer.InitializeAsync();
 }
 

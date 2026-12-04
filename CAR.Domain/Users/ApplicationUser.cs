@@ -15,8 +15,46 @@ public sealed class ApplicationUser
 
     public ApplicationUser(string email, string displayName, string passwordHash)
     {
-        Email = email;
-        DisplayName = displayName;
-        PasswordHash = passwordHash;
+        UpdateIdentity(email, displayName);
+        SetPasswordHash(passwordHash);
+    }
+
+    public void UpdateIdentity(string email, string displayName)
+    {
+        Email = NormalizeRequired(email, nameof(email));
+        DisplayName = NormalizeRequired(displayName, nameof(displayName));
+    }
+
+    public void SetPasswordHash(string passwordHash)
+    {
+        PasswordHash = NormalizeRequired(passwordHash, nameof(passwordHash));
+    }
+
+    public void SetActive(bool isActive)
+    {
+        IsActive = isActive;
+    }
+
+    public void ReplaceRoles(IEnumerable<CarRole> roles)
+    {
+        ArgumentNullException.ThrowIfNull(roles);
+
+        var distinctRoles = roles.Distinct().ToArray();
+        RoleAssignments.Clear();
+
+        foreach (var role in distinctRoles)
+        {
+            RoleAssignments.Add(new UserRoleAssignment(Id, role));
+        }
+    }
+
+    private static string NormalizeRequired(string value, string paramName)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            throw new ArgumentException("Value is required.", paramName);
+        }
+
+        return value.Trim();
     }
 }

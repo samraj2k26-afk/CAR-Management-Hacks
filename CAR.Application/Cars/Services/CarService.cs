@@ -301,7 +301,7 @@ public sealed class CarService
         var users = await _dbContext.Users
             .AsNoTracking()
             .Include(x => x.RoleAssignments)
-            .Where(x => x.IsActive)
+            .Where(x => x.IsActive && x.RoleAssignments.Any(role => role.Role == CarRole.Owner || role.Role == CarRole.Approver))
             .OrderBy(x => x.DisplayName)
             .ToListAsync(cancellationToken);
 
@@ -309,10 +309,25 @@ public sealed class CarService
             .Select(x => new CarLookupDto
             {
                 Id = x.Id,
+                Email = x.Email,
                 DisplayName = x.DisplayName,
-                Roles = x.RoleAssignments.Select(r => ToRoleName(r.Role)).OrderBy(r => r).ToArray(),
+                Roles = x.RoleAssignments.Select(r => RoleNames.ToRoleName(r.Role)).OrderBy(r => r).ToArray(),
             })
             .ToArray();
+    }
+
+    public Task<CarMetadataDto> GetMetadataAsync(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        EnsureAuthenticatedWithRole();
+
+        return Task.FromResult(new CarMetadataDto
+        {
+            Statuses = Enum.GetNames<CarStatus>(),
+            Severities = Enum.GetNames<CarSeverity>(),
+            Sources = Enum.GetNames<CarSource>(),
+            MinimumDueDate = _dateTimeProvider.TodayPlantLocal(string.Empty),
+        });
     }
 
     private async Task<Car> LoadWritableCarAsync(Guid id, CancellationToken cancellationToken)
@@ -505,6 +520,11 @@ public sealed class CarService
         {
             throw new ForbiddenException("The signed-in user has no CAR role assignment.");
         }
+
+        if (!RoleNames.HasAnyCarRole(_currentUser.Roles))
+        {
+            throw new ForbiddenException("The signed-in user does not have a CAR business role.");
+        }
     }
 
     private static void EnsureRowVersion(Car car, string requestRowVersion)
@@ -587,18 +607,6 @@ public sealed class CarService
             CanOpen = car.Status == CarStatus.Draft && car.InitiatorId == _currentUser.UserId,
         };
     }
-
-    private static string ToRoleName(CarRole role)
-    {
-        return role switch
-        {
-            CarRole.Initiator => RoleNames.Initiator,
-            CarRole.Owner => RoleNames.Owner,
-            CarRole.Approver => RoleNames.Approver,
-            _ => throw new InvalidOperationException("Unknown role."),
-        };
-    }
-
     private sealed record NormalizedCarRequest(
         string Title,
         string Description,

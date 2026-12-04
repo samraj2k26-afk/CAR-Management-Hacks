@@ -45,14 +45,7 @@ public sealed class AuthenticationService
         }
 
         var roles = user.RoleAssignments
-            .Select(x => x.Role switch
-            {
-                Domain.Users.CarRole.Initiator => RoleNames.Initiator,
-                Domain.Users.CarRole.Owner => RoleNames.Owner,
-                Domain.Users.CarRole.Approver => RoleNames.Approver,
-                _ => string.Empty,
-            })
-            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .Select(x => RoleNames.ToRoleName(x.Role))
             .Distinct(StringComparer.Ordinal)
             .ToArray();
 
