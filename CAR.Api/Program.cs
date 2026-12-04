@@ -86,7 +86,9 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
-app.MapGroup("/auth").MapIdentityApi<AppUser>();
+app.MapGroup("/auth")
+    .MapIdentityApi<AppUser>()
+    .AllowAnonymous();
 app.MapGet("/health", () => Results.Ok(new { status = "Healthy" })).AllowAnonymous();
 app.MapGet("/health/ready", async (CarDbContext dbContext, CancellationToken cancellationToken) =>
     await dbContext.Database.CanConnectAsync(cancellationToken)

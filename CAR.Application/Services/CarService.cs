@@ -33,6 +33,15 @@ public sealed class CarService(
             throw CarOperationException.BadRequest("The status filter is invalid.");
         }
 
+        var sortBy = query.SortBy?.Trim();
+        if (!string.IsNullOrEmpty(sortBy) &&
+            !string.Equals(sortBy, "dueDate", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(sortBy, "createdDate", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(sortBy, "createdUtc", StringComparison.OrdinalIgnoreCase))
+        {
+            throw CarOperationException.BadRequest("SortBy must be dueDate, createdDate, or createdUtc.");
+        }
+
         await EnsureCarRoleAsync(cancellationToken);
         var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
         var result = await repository.SearchAsync(query, today, cancellationToken);

@@ -1,0 +1,914 @@
+{
+  "info": {
+    "_postman_id": "d85c6e8d-81ed-47ac-a31f-7c031f428ce0",
+    "name": "CAR Management API - Core Workflow",
+    "description": "Local end-to-end CAR workflow. Register accounts once, run DB_Repo/Scripts/PostmanTestData.sql in SSMS, then sign in and run the workflow requests in order. This collection covers the core CAR lifecycle; it does not exercise attachments or email/Teams delivery.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Register test accounts (run once)",
+      "description": "Create Identity accounts first. Use the same emails and password configured in the CAR API - localhost environment. After registration, run the SQL test-data script in SSMS to provision roles and reference rows.",
+      "item": [
+        {
+          "name": "Register administrator account",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"{{adminEmail}}\",\r\n  \"password\": \"{{password}}\"\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Account registration completed', function () {",
+                "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 204]);",
+                "});"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Register initiator account",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"{{initiatorEmail}}\",\r\n  \"password\": \"{{password}}\"\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Account registration completed', function () {",
+                "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 204]);",
+                "});"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Register owner account",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"{{ownerEmail}}\",\r\n  \"password\": \"{{password}}\"\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Account registration completed', function () {",
+                "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 204]);",
+                "});"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Register second owner account",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"{{secondOwnerEmail}}\",\r\n  \"password\": \"{{password}}\"\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Account registration completed', function () {",
+                "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 204]);",
+                "});"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Register approver account",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"{{approverEmail}}\",\r\n  \"password\": \"{{password}}\"\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Account registration completed', function () {",
+                "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 204]);",
+                "});"
+              ]
+            }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "02 - Sign in after role setup",
+      "description": "Run the SSMS setup script before logging in so tokens include each account's current role grants.",
+      "item": [
+        {
+          "name": "Login as initiator",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"{{initiatorEmail}}\",\r\n  \"password\": \"{{password}}\"\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login?useCookies=false" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Login succeeded', function () { pm.response.to.have.status(200); });",
+                "const body = pm.response.json();",
+                "pm.expect(body.accessToken, 'accessToken').to.be.a('string').and.not.empty;",
+                "pm.environment.set('initiatorToken', body.accessToken);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Login as owner",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"{{ownerEmail}}\",\r\n  \"password\": \"{{password}}\"\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login?useCookies=false" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Login succeeded', function () { pm.response.to.have.status(200); });",
+                "const body = pm.response.json();",
+                "pm.expect(body.accessToken, 'accessToken').to.be.a('string').and.not.empty;",
+                "pm.environment.set('ownerToken', body.accessToken);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Login as second owner",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"{{secondOwnerEmail}}\",\r\n  \"password\": \"{{password}}\"\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login?useCookies=false" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Login succeeded', function () { pm.response.to.have.status(200); });",
+                "const body = pm.response.json();",
+                "pm.expect(body.accessToken, 'accessToken').to.be.a('string').and.not.empty;",
+                "pm.environment.set('secondOwnerToken', body.accessToken);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Login as approver",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"{{approverEmail}}\",\r\n  \"password\": \"{{password}}\"\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login?useCookies=false" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Login succeeded', function () { pm.response.to.have.status(200); });",
+                "const body = pm.response.json();",
+                "pm.expect(body.accessToken, 'accessToken').to.be.a('string').and.not.empty;",
+                "pm.environment.set('approverToken', body.accessToken);"
+              ]
+            }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "03 - CAR lifecycle",
+      "description": "Run requests in sequence. Copy the actor IDs from the final result set of PostmanTestData.sql into ownerUserId and approverUserId first.",
+      "item": [
+        {
+          "name": "Anonymous CAR list access is rejected",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": { "raw": "{{baseUrl}}/api/cars" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(401);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Get active sources",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{initiatorToken}}", "type": "string" }] },
+            "url": { "raw": "{{baseUrl}}/api/reference/sources" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(200);",
+                "const items = pm.response.json();",
+                "const source = items.find(item => item.name === 'Internal Audit');",
+                "pm.expect(source, 'Internal Audit source must be seeded').to.exist;",
+                "pm.environment.set('sourceId', source.id);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Get active severities",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{initiatorToken}}", "type": "string" }] },
+            "url": { "raw": "{{baseUrl}}/api/reference/severities" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(200);",
+                "const items = pm.response.json();",
+                "const severity = items.find(item => item.name === 'High');",
+                "pm.expect(severity, 'High severity must be seeded').to.exist;",
+                "pm.environment.set('severityId', severity.id);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Get active plants",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{initiatorToken}}", "type": "string" }] },
+            "url": { "raw": "{{baseUrl}}/api/reference/plants" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(200);",
+                "const items = pm.response.json();",
+                "const plant = items.find(item => item.code === 'ACME-P1');",
+                "pm.expect(plant, 'ACME-P1 plant must be seeded').to.exist;",
+                "pm.environment.set('plantId', plant.id);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Get active lines for Plant 1",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{initiatorToken}}", "type": "string" }] },
+            "url": { "raw": "{{baseUrl}}/api/reference/lines?plantId={{plantId}}" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(200);",
+                "const items = pm.response.json();",
+                "const line = items.find(item => item.code === 'ASSEMBLY-A');",
+                "pm.expect(line, 'ASSEMBLY-A line must be seeded').to.exist;",
+                "pm.environment.set('lineId', line.id);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Draft without title is rejected",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{initiatorToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"title\": \"\",\r\n  \"description\": \"Invalid synthetic draft for Postman validation.\",\r\n  \"sourceId\": {{sourceId}},\r\n  \"severityId\": {{severityId}},\r\n  \"plantId\": \"{{plantId}}\",\r\n  \"productionLineId\": \"{{lineId}}\"\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/cars" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(400);",
+                "pm.expect(pm.response.json().code).to.eql('VALIDATION_FAILED');"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Create Draft CAR",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{initiatorToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"title\": \"Postman workflow test\",\r\n  \"description\": \"Synthetic CAR created to verify the API workflow.\",\r\n  \"sourceId\": {{sourceId}},\r\n  \"severityId\": {{severityId}},\r\n  \"plantId\": \"{{plantId}}\",\r\n  \"productionLineId\": \"{{lineId}}\",\r\n  \"partNumber\": \"TEST-1001\"\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/cars" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(201);",
+                "const car = pm.response.json();",
+                "pm.expect(car.status).to.eql('Draft');",
+                "pm.environment.set('carId', car.id);",
+                "pm.environment.set('previousCarVersion', car.version);",
+                "pm.environment.set('carVersion', car.version);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Update Draft CAR",
+          "request": {
+            "method": "PUT",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{initiatorToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"title\": \"Postman workflow test - updated\",\r\n  \"description\": \"Updated synthetic description before opening the CAR.\",\r\n  \"sourceId\": {{sourceId}},\r\n  \"severityId\": {{severityId}},\r\n  \"plantId\": \"{{plantId}}\",\r\n  \"productionLineId\": \"{{lineId}}\",\r\n  \"partNumber\": \"TEST-1001\",\r\n  \"version\": \"{{carVersion}}\"\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/cars/{{carId}}" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(200);",
+                "const car = pm.response.json();",
+                "pm.environment.set('carVersion', car.version);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Stale Draft update is rejected",
+          "request": {
+            "method": "PUT",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{initiatorToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"title\": \"This stale update must not be saved\",\r\n  \"description\": \"The request uses the pre-update rowversion.\",\r\n  \"sourceId\": {{sourceId}},\r\n  \"severityId\": {{severityId}},\r\n  \"plantId\": \"{{plantId}}\",\r\n  \"productionLineId\": \"{{lineId}}\",\r\n  \"partNumber\": \"TEST-1001\",\r\n  \"version\": \"{{previousCarVersion}}\"\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/cars/{{carId}}" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(409);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Open CAR and assign owner, approver, due date",
+          "event": [{
+            "listen": "prerequest",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "const due = new Date();",
+                "due.setDate(due.getDate() + 7);",
+                "pm.environment.set('dueDate', due.toISOString().slice(0, 10));"
+              ]
+            }
+          }, {
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(200);",
+                "const car = pm.response.json();",
+                "pm.expect(car.status).to.eql('Open');",
+                "pm.environment.set('carVersion', car.version);"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{initiatorToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"targetStatus\": \"Open\",\r\n  \"version\": \"{{carVersion}}\",\r\n  \"ownerUserId\": \"{{ownerUserId}}\",\r\n  \"approverUserId\": \"{{approverUserId}}\",\r\n  \"dueDate\": \"{{dueDate}}\"\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/cars/{{carId}}/transitions" }
+          }
+        },
+        {
+          "name": "Owner starts containment",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"targetStatus\": \"Containment\",\r\n  \"version\": \"{{carVersion}}\"\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/cars/{{carId}}/transitions" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(200);",
+                "const car = pm.response.json();",
+                "pm.environment.set('carVersion', car.version);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Approver reassigns CAR to second owner",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{approverToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"ownerUserId\": \"{{secondOwnerUserId}}\",\r\n  \"version\": \"{{carVersion}}\"\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/cars/{{carId}}/reassign-owner" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(200);",
+                "const car = pm.response.json();",
+                "pm.expect(car.ownerUserId.toLowerCase()).to.eql(pm.environment.get('secondOwnerUserId').toLowerCase());",
+                "pm.environment.set('carVersion', car.version);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Former owner is forbidden from continuing",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"targetStatus\": \"RootCauseAnalysis\",\r\n  \"version\": \"{{carVersion}}\",\r\n  \"containmentAction\": \"This former owner must not be allowed to continue.\"\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/cars/{{carId}}/transitions" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(403);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Owner records containment action",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{secondOwnerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"targetStatus\": \"RootCauseAnalysis\",\r\n  \"version\": \"{{carVersion}}\",\r\n  \"containmentAction\": \"Held the affected synthetic test parts.\"\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/cars/{{carId}}/transitions" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(200);",
+                "const car = pm.response.json();",
+                "pm.environment.set('carVersion', car.version);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Owner records root cause",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{secondOwnerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"targetStatus\": \"CorrectiveAction\",\r\n  \"version\": \"{{carVersion}}\",\r\n  \"rootCause\": \"The synthetic test process did not include a verification check.\"\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/cars/{{carId}}/transitions" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(200);",
+                "const car = pm.response.json();",
+                "pm.environment.set('carVersion', car.version);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Owner submits corrective action",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{secondOwnerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"targetStatus\": \"Verification\",\r\n  \"version\": \"{{carVersion}}\",\r\n  \"correctiveActionPlan\": \"Add a verification check to the synthetic test procedure.\"\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/cars/{{carId}}/transitions" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(200);",
+                "const car = pm.response.json();",
+                "pm.environment.set('carVersion', car.version);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Approver rejects for rework",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{approverToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"targetStatus\": \"CorrectiveAction\",\r\n  \"version\": \"{{carVersion}}\",\r\n  \"comment\": \"Please include the measured verification result.\"\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/cars/{{carId}}/transitions" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(200);",
+                "const car = pm.response.json();",
+                "pm.expect(car.status).to.eql('CorrectiveAction');",
+                "pm.environment.set('carVersion', car.version);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Owner resubmits for verification",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{secondOwnerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"targetStatus\": \"Verification\",\r\n  \"version\": \"{{carVersion}}\",\r\n  \"correctiveActionPlan\": \"Added a measured verification step and acceptance criterion.\"\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/cars/{{carId}}/transitions" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(200);",
+                "const car = pm.response.json();",
+                "pm.environment.set('carVersion', car.version);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Approver closes CAR",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{approverToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"targetStatus\": \"Closed\",\r\n  \"version\": \"{{carVersion}}\",\r\n  \"verificationNotes\": \"The measured check passed in the synthetic Postman workflow.\"\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/cars/{{carId}}/transitions" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(200);",
+                "const car = pm.response.json();",
+                "pm.expect(car.status).to.eql('Closed');",
+                "pm.environment.set('carVersion', car.version);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Create Draft for cancellation test",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{initiatorToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"title\": \"Postman cancellation test\",\r\n  \"description\": \"Synthetic CAR used to verify approver cancellation.\",\r\n  \"sourceId\": {{sourceId}},\r\n  \"severityId\": {{severityId}},\r\n  \"plantId\": \"{{plantId}}\",\r\n  \"productionLineId\": \"{{lineId}}\",\r\n  \"partNumber\": \"TEST-1002\"\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/cars" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(201);",
+                "const car = pm.response.json();",
+                "pm.environment.set('cancelCarId', car.id);",
+                "pm.environment.set('cancelCarVersion', car.version);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Cancellation without a comment is rejected",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{approverToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"targetStatus\": \"Cancelled\",\r\n  \"version\": \"{{cancelCarVersion}}\"\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/cars/{{cancelCarId}}/transitions" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(400);",
+                "pm.expect(pm.response.json().code).to.eql('VALIDATION_FAILED');"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Approver cancels CAR with a comment",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{approverToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"targetStatus\": \"Cancelled\",\r\n  \"version\": \"{{cancelCarVersion}}\",\r\n  \"comment\": \"Cancellation path verified by Postman.\"\r\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/api/cars/{{cancelCarId}}/transitions" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(200);",
+                "const car = pm.response.json();",
+                "pm.expect(car.status).to.eql('Cancelled');",
+                "pm.environment.set('cancelCarVersion', car.version);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Get CAR detail",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{initiatorToken}}", "type": "string" }] },
+            "url": { "raw": "{{baseUrl}}/api/cars/{{carId}}" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(200);",
+                "const car = pm.response.json();",
+                "pm.expect(car.id).to.eql(pm.environment.get('carId'));",
+                "pm.expect(car.status).to.eql('Closed');",
+                "pm.expect(car.ownerUserId.toLowerCase()).to.eql(pm.environment.get('secondOwnerUserId').toLowerCase());",
+                "pm.expect(car.version).to.eql(pm.environment.get('carVersion'));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Missing CAR detail returns 404",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{initiatorToken}}", "type": "string" }] },
+            "url": { "raw": "{{baseUrl}}/api/cars/00000000-0000-0000-0000-000000000000" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(404);",
+                "pm.expect(pm.response.json().code).to.eql('NOT_FOUND');"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Get CAR history",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{initiatorToken}}", "type": "string" }] },
+            "url": { "raw": "{{baseUrl}}/api/cars/{{carId}}/history" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(200);",
+                "const history = pm.response.json();",
+                "pm.expect(history).to.be.an('array').that.is.not.empty;",
+                "pm.expect(history.some(item => item.eventType === 'Created')).to.eql(true);",
+                "pm.expect(history.some(item => item.toStatus === 'Closed')).to.eql(true);",
+                "pm.expect(history.some(item => item.changeSummary.includes('measured verification result'))).to.eql(true);",
+                "pm.expect(Date.parse(history[0].occurredUtc)).to.be.at.least(Date.parse(history[history.length - 1].occurredUtc));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Search CARs",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{initiatorToken}}", "type": "string" }] },
+            "url": { "raw": "{{baseUrl}}/api/cars?status=Closed&severityId={{severityId}}&plantId={{plantId}}&ownerUserId={{secondOwnerUserId}}&overdue=false&search=Postman&sortBy=createdUtc&descending=true&page=1&pageSize=20" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(200);",
+                "const result = pm.response.json();",
+                "pm.expect(result.page).to.eql(1);",
+                "pm.expect(result.pageSize).to.eql(20);",
+                "pm.expect(result.totalCount).to.be.at.least(1);",
+                "pm.expect(result.items.some(item => item.id === pm.environment.get('carId'))).to.eql(true);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Unsupported search sort is rejected",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{initiatorToken}}", "type": "string" }] },
+            "url": { "raw": "{{baseUrl}}/api/cars?sortBy=notAField" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(400);",
+                "pm.expect(pm.response.json().detail).to.eql('SortBy must be dueDate, createdDate, or createdUtc.');"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Get dashboard",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{initiatorToken}}", "type": "string" }] },
+            "url": { "raw": "{{baseUrl}}/api/dashboard" }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.response.to.have.status(200);",
+                "const dashboard = pm.response.json();",
+                "pm.expect(dashboard.byStatus.Closed).to.be.at.least(1);",
+                "pm.expect(dashboard.bySeverity.High).to.be.at.least(1);",
+                "pm.expect(dashboard.overdueCount).to.be.a('number').and.at.least(0);"
+              ]
+            }
+          }]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "https://localhost:7113" }
+  ]
+}
